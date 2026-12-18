@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/apksigner" verify --print-certs release.apk > certificate
-          grep -Fxq 'Signer #1 certificate SHA-256 digest: 4ffcbdd298bd0abf9f4a4515780d121f1e999919dbe05a3e814c773af65abbf3' certificate
+          grep -Fxq 'Signer #1 certificate SHA-256 digest: 07d2ed21209074aafc30299cade362bee566cc45e3b1dd93bdfbcdc2e7a66a10' certificate
       - name: Verify signed metadata and publish
         env:
           GH_TOKEN: ${{ github.token }}

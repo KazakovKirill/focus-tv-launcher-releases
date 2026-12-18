@@ -12,10 +12,10 @@ assert.equal(header, 'eyJhbGciOiJSUzI1NiJ9');
 assert(verify('RSA-SHA256', Buffer.from(header + '.' + payload), readFileSync('update_public.pem'),
   Buffer.from(signature, 'base64url')));
 const meta = JSON.parse(Buffer.from(payload, 'base64url').toString());
-assert.equal(meta.schema, 1);
+assert.equal(meta.schema, 2);
 assert.equal(meta.package, 'com.space17.tvlauncher');
 assert.match(meta.version, /^\d+\.\d+\.\d+$/);
-assert(Number.isSafeInteger(meta.versionCode) && meta.versionCode > 9);
+assert(Number.isSafeInteger(meta.versionCode) && meta.versionCode >= 12);
 assert.equal(meta.file, 'TV-Launcher-' + meta.versionCode + '.apk');
 const apk = readFileSync('release.apk');
 assert.equal(meta.size, apk.length);

@@ -1,0 +1,45 @@
+name: Publish signed update
+on:
+  push:
+    branches: ['incoming/*']
+permissions:
+  contents: write
+concurrency:
+  group: stable
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the Android certificate
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs release.apk > certificate
+          grep -Fxq 'Signer #1 certificate SHA-256 digest: 4ffcbdd298bd0abf9f4a4515780d121f1e999919dbe05a3e814c773af65abbf3' certificate
+      - name: Verify signed metadata and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node publish.mjs
+      - name: Check anonymous downloads
+        run: |
+          set -euo pipefail
+          base="https://github.com/$GITHUB_REPOSITORY/releases"
+          curl --retry 5 --retry-all-errors -fsSL "$base/latest/download/stable.json" -o remote.json
+          cmp stable.json remote.json
+          file=$(node -p "JSON.parse(Buffer.from(require('./stable.json').payload,'base64url')).file")
+          version=$(node -p "JSON.parse(Buffer.from(require('./stable.json').payload,'base64url')).version")
+          curl --retry 5 --retry-all-errors -fsSL "$base/download/v$version/$file" -o remote.apk
+          if [[ -f "$file" ]]; then cmp "$file" remote.apk; else cmp release.apk remote.apk; fi
+      - name: Remove the temporary delivery branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^incoming/[0-9]+-[0-9]+$ ]]
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"

@@ -24,7 +24,7 @@ jobs:
       - name: Verify signed metadata and publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node publish.mjs
+        run: node .github/scripts/publish.mjs
       - name: Check anonymous downloads
         run: |
           set -euo pipefail

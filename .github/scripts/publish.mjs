@@ -9,7 +9,7 @@ assert.equal(process.env.GITHUB_REPOSITORY, repo);
 assert.match(process.env.GITHUB_REF_NAME, /^incoming\/\d+-\d+$/);
 const { protected: header, payload, signature } = JSON.parse(readFileSync('stable.json', 'utf8'));
 assert.equal(header, 'eyJhbGciOiJSUzI1NiJ9');
-assert(verify('RSA-SHA256', Buffer.from(header + '.' + payload), readFileSync('update_public.pem'),
+assert(verify('RSA-SHA256', Buffer.from(header + '.' + payload), readFileSync(new URL('./update_public.pem', import.meta.url)),
   Buffer.from(signature, 'base64url')));
 const meta = JSON.parse(Buffer.from(payload, 'base64url').toString());
 assert.equal(meta.schema, 2);

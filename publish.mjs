@@ -13,9 +13,9 @@ assert(verify('RSA-SHA256', Buffer.from(header + '.' + payload), readFileSync('u
   Buffer.from(signature, 'base64url')));
 const meta = JSON.parse(Buffer.from(payload, 'base64url').toString());
 assert.equal(meta.schema, 2);
-assert.equal(meta.package, 'com.space17.tvlauncher');
+assert.equal(meta.package, 'io.github.kazakovkirill.tvlauncher');
 assert.match(meta.version, /^\d+\.\d+\.\d+$/);
-assert(Number.isSafeInteger(meta.versionCode) && meta.versionCode >= 12);
+assert(Number.isSafeInteger(meta.versionCode) && meta.versionCode >= 13);
 assert.equal(meta.file, 'TV-Launcher-' + meta.versionCode + '.apk');
 const apk = readFileSync('release.apk');
 assert.equal(meta.size, apk.length);

@@ -21,6 +21,8 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/apksigner" verify --print-certs release.apk > certificate
           grep -Fxq 'Signer #1 certificate SHA-256 digest: 07d2ed21209074aafc30299cade362bee566cc45e3b1dd93bdfbcdc2e7a66a10' certificate
+          "$tools/aapt" dump badging release.apk > badging.txt
+          node --test .github/scripts/policy.test.mjs
       - name: Verify signed metadata and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,6 +37,10 @@ jobs:
           version=$(node -p "JSON.parse(Buffer.from(require('./stable.json').payload,'base64url')).version")
           curl --retry 5 --retry-all-errors -fsSL "$base/download/v$version/$file" -o remote.apk
           if [[ -f "$file" ]]; then cmp "$file" remote.apk; else cmp release.apk remote.apk; fi
+      - name: Keep only the verified latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/publish.mjs --prune
       - name: Remove the temporary delivery branch
         if: always()
         env:
